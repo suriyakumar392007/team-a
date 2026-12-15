@@ -1,28 +1,55 @@
+import { useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { AuthProvider } from './lib/auth'
 import Navbar from './components/Navbar'
-import Placeholder from './pages/Placeholder'
-import Login from './pages/Login'
-import User from './pages/User'
+import SiteFooter from './components/SiteFooter'
+import AuthPage from './pages/AuthPage'
+import Browse from './pages/Browse'
+import Home from './pages/Home'
+import Search from './pages/Search'
+import Details from './pages/Details'
+import Profile from './pages/Profile'
+import { titles } from './data'
 import './App.css'
 
 export default function App() {
+  const [watchlist, setWatchlist] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('cineverse-watchlist') ?? '[]') as string[]
+    } catch {
+      return []
+    }
+  })
+
+  function toggleWatchlist(id: string) {
+    setWatchlist((current) => {
+      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+      localStorage.setItem('cineverse-watchlist', JSON.stringify(next))
+      return next
+    })
+  }
+
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+      <div className="app-shell">
         <Navbar />
         <main className="page">
           <Routes>
-            <Route path="/" element={<Placeholder title="Home" />} />
-            <Route path="/movies" element={<Placeholder title="Movies" />} />
-            <Route path="/anime" element={<Placeholder title="Anime" />} />
-            <Route path="/web-series" element={<Placeholder title="Web Series" />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/user" element={<User />} />
-            <Route path="*" element={<Placeholder title="Page not found" />} />
+            <Route path="/" element={<Home watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
+            <Route path="/movies" element={<Browse category="movie" watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
+            <Route path="/web-series" element={<Browse category="series" watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
+            <Route path="/anime" element={<Browse category="anime" watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
+            <Route path="/search" element={<Search watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
+            <Route path="/title/:id" element={<Details watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
+            <Route path="/watchlist" element={<Browse category="watchlist" watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
+            <Route path="/profile" element={<Profile count={watchlist.length} />} />
+            <Route path="/login" element={<AuthPage mode="login" />} />
+            <Route path="/signup" element={<AuthPage mode="signup" />} />
+            <Route path="*" element={<Home watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
           </Routes>
         </main>
-      </BrowserRouter>
-    </AuthProvider>
+        <SiteFooter />
+        <span className="sr-only">{titles.length} titles available</span>
+      </div>
+    </BrowserRouter>
   )
 }
