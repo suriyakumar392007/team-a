@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './lib/auth'
 import Navbar from './components/Navbar'
+import Anime from './pages/Anime'
 import SiteFooter from './components/SiteFooter'
 import AuthPage from './pages/AuthPage'
 import Browse from './pages/Browse'
@@ -40,7 +41,7 @@ export default function App() {
               <Route path="/" element={<Home watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
               <Route path="/movies" element={<Browse category="movie" watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
               <Route path="/web-series" element={<WebSeries />} />
-              <Route path="/anime" element={<Browse category="anime" watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
+              <Route path="/anime" element={<Anime />} />
               <Route path="/search" element={<Search watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
               <Route path="/title/:id" element={<Details watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
               <Route path="/watchlist" element={<Browse category="watchlist" watchlist={watchlist} onToggleWatchlist={toggleWatchlist} />} />
