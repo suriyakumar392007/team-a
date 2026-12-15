@@ -204,7 +204,7 @@ const SAMPLE_ANIME: AnimeTitle[] = [
     genre: 'Action, Fantasy',
     description:
       'The weakest hunter of all mankind, Sung Jinwoo, gains a mysterious system that lets him level up without limits.',
-    poster_url: 'https://cdn.myanimelist.net/images/anime/1101/140219l.jpg',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1926/140799l.jpg',
     isSample: true,
   },
   {
@@ -238,6 +238,193 @@ const SAMPLE_ANIME: AnimeTitle[] = [
     description:
       'A street kid tries to survive in a technology- and body-modification-obsessed city by becoming an edgerunner.',
     poster_url: 'https://cdn.myanimelist.net/images/anime/1818/126435l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-akame',
+    kind: 'anime',
+    title: 'AKAME GA KILL!',
+    year: 2014,
+    genre: 'Action, Dark Fantasy',
+    description:
+      'Tatsumi joins the assassin group Night Raid to fight against the corrupt Empire.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1429/95946l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-akudama',
+    kind: 'anime',
+    title: 'AKUDAMA DRIVE',
+    year: 2020,
+    genre: 'Action, Cyberpunk',
+    description:
+      'In a dystopian Kansai, a group of elite criminals known as Akudama are hired for a high-stakes heist.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1736/109030l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-anohana',
+    kind: 'anime',
+    title: 'ANOHANA',
+    year: 2011,
+    genre: 'Drama, Supernatural',
+    description:
+      'A group of childhood friends reunite when the ghost of their late friend Menma appears to fulfill a forgotten wish.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/5/79697l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-another',
+    kind: 'anime',
+    title: 'ANOTHER',
+    year: 2012,
+    genre: 'Horror, Mystery, Supernatural',
+    description:
+      'A transfer student uncovers a deadly curse haunting his new middle school class.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/4/75509l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-beyond',
+    kind: 'anime',
+    title: 'BEYOND THE BOUNDARY',
+    year: 2013,
+    genre: 'Fantasy, Supernatural',
+    description:
+      'A half-youmu boy meets the sole surviving spirit world warrior of a cursed bloodline.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/3/85468l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-death-parade',
+    kind: 'anime',
+    title: 'DEATH PARADE',
+    year: 2015,
+    genre: 'Mystery, Psychological',
+    description:
+      'After death, souls are sent to Quindecim where they play bar games that reveal their true nature.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/5/71553l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-fire-force',
+    kind: 'anime',
+    title: 'FIRE FORCE',
+    year: 2019,
+    genre: 'Action, Sci-Fi',
+    description:
+      'Special fire brigades battle spontaneous human combustion and monstrous Infernals in Tokyo.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1664/103275l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-goblin-slayer',
+    kind: 'anime',
+    title: 'GOBLIN SLAYER',
+    year: 2018,
+    genre: 'Action, Dark Fantasy',
+    description:
+      'A lone adventurer dedicates his life to exterminating goblins using ruthless, practical tactics.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1719/95621l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-kakegurui',
+    kind: 'anime',
+    title: 'KAKEGURUI',
+    year: 2017,
+    genre: 'Mystery, Psychological',
+    description:
+      'At Hyakkaou Private Academy, social status is decided by high-stakes gambling.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/3/86578l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-mha',
+    kind: 'anime',
+    title: 'MY HERO ACADEMIA',
+    year: 2016,
+    genre: 'Action, Superhero',
+    description:
+      'Born without powers in a superhuman world, Izuku Midoriya inherits the quirk of the greatest hero.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/10/78745l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-ngnl',
+    kind: 'anime',
+    title: 'NO GAME NO LIFE',
+    year: 2014,
+    genre: 'Fantasy, Comedy',
+    description:
+      'Two undefeated gamer siblings are transported to a world where everything is decided by games.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1074/111944l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-perfect-blue',
+    kind: 'anime',
+    title: 'PERFECT BLUE',
+    year: 1997,
+    genre: 'Psychological, Thriller',
+    description:
+      'A pop idol leaves her group to become an actress, losing her grip on reality as a stalker closes in.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1254/134212l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-bunny-girl',
+    kind: 'anime',
+    title: 'RASCAL DOES NOT DREAM OF BUNNY GIRL SENPAI',
+    year: 2018,
+    genre: 'Romance, Supernatural',
+    description:
+      'Sakuta Azusagawa investigates Adolescence Syndrome after meeting an actress nobody else can see.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1301/93586l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-promised-neverland',
+    kind: 'anime',
+    title: 'THE PROMISED NEVERLAND',
+    year: 2019,
+    genre: 'Mystery, Thriller',
+    description:
+      'Orphans at Grace Field House discover a horrifying secret and plot a daring escape.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1830/118780l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-shield-hero',
+    kind: 'anime',
+    title: 'THE RISING OF THE SHIELD HERO',
+    year: 2019,
+    genre: 'Action, Fantasy',
+    description:
+      'Summoned as the Shield Hero and betrayed, Naofumi rises from nothing to defend the kingdom.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1490/101365l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-tokyo-ghoul',
+    kind: 'anime',
+    title: 'TOKYO GHOUL',
+    year: 2014,
+    genre: 'Action, Dark Fantasy',
+    description:
+      'College student Ken Kaneki becomes a half-ghoul after a fateful encounter and must survive in a hidden world.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1498/134443l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-wotakoi',
+    kind: 'anime',
+    title: 'WOTAKOI: LOVE IS HARD FOR OTAKU',
+    year: 2018,
+    genre: 'Comedy, Romance',
+    description:
+      'Two office-working otaku start dating and navigate relationships while hiding their hobbies.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1864/93518l.jpg',
     isSample: true,
   },
 ]
@@ -326,9 +513,11 @@ export default function Anime() {
   const heroSlides = filtered.slice(0, 4)
   const activeHero = heroSlides[heroIndex % Math.max(heroSlides.length, 1)]
 
-  const topRow = filtered.slice(topOffset, topOffset + 5)
-  const popularSource = filtered.length > 5 ? filtered.slice(1) : filtered
+  const topSource = filtered.slice(0, 10)
+  const topRow = topSource.slice(topOffset, topOffset + 5)
+  const popularSource = filtered.length > 10 ? filtered.slice(10, 20) : filtered
   const popularRow = popularSource.slice(popularOffset, popularOffset + 5)
+  const newReleasesSource = filtered.length > 20 ? filtered.slice(20) : filtered
 
   function openAddModal() {
     if (!user) {
@@ -640,7 +829,7 @@ export default function Anime() {
                 ))}
               </div>
 
-              {topOffset + 5 < filtered.length && (
+              {topOffset + 5 < topSource.length && (
                 <button
                   type="button"
                   className="anime-carousel-arrow"
@@ -729,7 +918,7 @@ export default function Anime() {
             </div>
 
             <div className="anime-compact-grid">
-              {filtered.map((item) => (
+              {newReleasesSource.map((item) => (
                 <div
                   key={`grid-${item.id}`}
                   className="anime-compact-card"
