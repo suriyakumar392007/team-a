@@ -12,6 +12,7 @@ export interface AnimeTitle {
   genre: string | null
   description: string | null
   poster_url: string | null
+  banner_url?: string | null
   created_by?: string | null
   updated_by?: string | null
   created_at?: string
@@ -29,6 +30,7 @@ const SAMPLE_ANIME: AnimeTitle[] = [
     description:
       'Follows Naruto Uzumaki, a young ninja who dreams of becoming the strongest ninja in his village (Hokage), while seeking recognition and fighting inner demons.',
     poster_url: 'https://cdn.myanimelist.net/images/anime/13/17405l.jpg',
+    banner_url: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/20-HHxhPj5JD13a.jpg',
     isSample: true,
   },
   {
@@ -40,6 +42,7 @@ const SAMPLE_ANIME: AnimeTitle[] = [
     description:
       'After a ten-year quest to defeat the Demon King, the elven mage Frieren embarks on a new journey to understand human emotions and the meaning of time.',
     poster_url: 'https://cdn.myanimelist.net/images/anime/1015/138006l.jpg',
+    banner_url: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg',
     isSample: true,
   },
   {
@@ -51,6 +54,7 @@ const SAMPLE_ANIME: AnimeTitle[] = [
     description:
       'In an Edo conquered by aliens, eccentric samurai Gintoki Sakata takes on odd jobs with his friends Shinpachi and Kagura.',
     poster_url: 'https://cdn.myanimelist.net/images/anime/10/73274l.jpg',
+    banner_url: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/918-Y72f34r5r918.jpg',
     isSample: true,
   },
   {
@@ -62,6 +66,7 @@ const SAMPLE_ANIME: AnimeTitle[] = [
     description:
       'Humanity fights for survival behind massive walls against giant humanoid Titans. Eren Yeager vows to eradicate them all.',
     poster_url: 'https://cdn.myanimelist.net/images/anime/10/47347l.jpg',
+    banner_url: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg',
     isSample: true,
   },
   {
@@ -259,7 +264,7 @@ const SAMPLE_ANIME: AnimeTitle[] = [
     genre: 'Action, Cyberpunk',
     description:
       'In a dystopian Kansai, a group of elite criminals known as Akudama are hired for a high-stakes heist.',
-    poster_url: 'https://cdn.myanimelist.net/images/anime/1736/109030l.jpg',
+    poster_url: '/images/akudama-drive.jpg',
     isSample: true,
   },
   {
@@ -687,11 +692,9 @@ export default function Anime() {
             <span className="anime-search-icon">🔍</span>
           </div>
 
-          {user && (
-            <button type="button" className="btn-gold" onClick={openAddModal}>
-              + Add Anime
-            </button>
-          )}
+          <button type="button" className="btn-gold" onClick={openAddModal}>
+            + Add Anime
+          </button>
         </div>
       </div>
 
@@ -700,7 +703,7 @@ export default function Anime() {
         <section
           className="anime-hero"
           style={{
-            backgroundImage: `url(${activeHero.poster_url || FALLBACK_POSTER})`,
+            backgroundImage: `url(${activeHero.banner_url || activeHero.poster_url || FALLBACK_POSTER})`,
           }}
         >
           <div className="anime-hero-overlay" />
