@@ -1,0 +1,960 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { useAuth } from '../lib/auth'
+import './Anime.css'
+
+export interface AnimeTitle {
+  id: string
+  kind: 'anime'
+  title: string
+  year: number | null
+  genre: string | null
+  description: string | null
+  poster_url: string | null
+  created_by?: string | null
+  updated_by?: string | null
+  created_at?: string
+  updated_at?: string
+  isSample?: boolean
+}
+
+const SAMPLE_ANIME: AnimeTitle[] = [
+  {
+    id: 'sample-naruto',
+    kind: 'anime',
+    title: 'NARUTO',
+    year: 2002,
+    genre: 'Action, Adventure',
+    description:
+      'Follows Naruto Uzumaki, a young ninja who dreams of becoming the strongest ninja in his village (Hokage), while seeking recognition and fighting inner demons.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/13/17405l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-frieren',
+    kind: 'anime',
+    title: 'SOUSOU NO FRIEREN',
+    year: 2023,
+    genre: 'Fantasy, Drama',
+    description:
+      'After a ten-year quest to defeat the Demon King, the elven mage Frieren embarks on a new journey to understand human emotions and the meaning of time.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1015/138006l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-gintama',
+    kind: 'anime',
+    title: 'GINTAMA',
+    year: 2006,
+    genre: 'Action, Comedy, Sci-Fi',
+    description:
+      'In an Edo conquered by aliens, eccentric samurai Gintoki Sakata takes on odd jobs with his friends Shinpachi and Kagura.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/10/73274l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-aot',
+    kind: 'anime',
+    title: 'SHINGEKI NO KYOJIN',
+    year: 2013,
+    genre: 'Action, Dark Fantasy',
+    description:
+      'Humanity fights for survival behind massive walls against giant humanoid Titans. Eren Yeager vows to eradicate them all.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/10/47347l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-hxh',
+    kind: 'anime',
+    title: 'HUNTER X HUNTER',
+    year: 2011,
+    genre: 'Action, Adventure',
+    description:
+      'Gon Freecss sets out to become a Hunter and find his missing father, meeting loyal friends and formidable foes along the way.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1337/99013l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-bleach',
+    kind: 'anime',
+    title: 'BLEACH: SENNEN KESSEN-HEN',
+    year: 2022,
+    genre: 'Action, Supernatural',
+    description:
+      'Ichigo Kurosaki and the Soul Society face their deadliest threat yet as the Quincy king Yhwach launches an all-out war.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1908/135431l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-kaguya',
+    kind: 'anime',
+    title: 'KAGUYA-SAMA WA KOKURASETAI',
+    year: 2019,
+    genre: 'Comedy, Romance',
+    description:
+      'Two prideful student council geniuses wage a psychological war to make the other confess their love first.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1295/106551l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-monster',
+    kind: 'anime',
+    title: 'MONSTER',
+    year: 2004,
+    genre: 'Mystery, Psychological Thriller',
+    description:
+      'Dr. Kenzo Tenma risks his career to save a young boy’s life, only to discover years later that the boy grew into a ruthless serial killer.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/10/18793l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-vinland',
+    kind: 'anime',
+    title: 'VINLAND SAGA 2',
+    year: 2023,
+    genre: 'Action, Historical Drama',
+    description:
+      'Stripped of his purpose, Thorfinn works as a slave on a farm in Denmark, searching for redemption and a true meaning of a warrior.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1170/124312l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-ippo',
+    kind: 'anime',
+    title: 'HAJIME NO IPPO',
+    year: 2000,
+    genre: 'Sports, Drama',
+    description:
+      'Timid high schooler Ippo Makunouchi discovers his hidden talent for boxing and strives to learn what it means to be strong.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/4/86334l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-geass',
+    kind: 'anime',
+    title: 'CODE GEASS',
+    year: 2006,
+    genre: 'Mecha, Sci-Fi, Thriller',
+    description:
+      'Exiled prince Lelouch vi Britannia gains the power of Geass and leads a rebellion against the Holy Britannian Empire.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1032/135088l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-jjk',
+    kind: 'anime',
+    title: 'JUJUTSU KAISEN 2ND SEASON',
+    year: 2023,
+    genre: 'Action, Supernatural',
+    description:
+      'The past of Satoru Gojo and Suguru Geto is revealed before the catastrophic Shibuya Incident unfolds.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1792/138022l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-demon-slayer',
+    kind: 'anime',
+    title: 'KIMETSU NO YAIBA',
+    year: 2019,
+    genre: 'Action, Dark Fantasy',
+    description:
+      'Tanjiro Kamado becomes a demon slayer to avenge his family and cure his younger sister Nezuko.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1286/99889l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-one-piece',
+    kind: 'anime',
+    title: 'ONE PIECE',
+    year: 1999,
+    genre: 'Action, Adventure',
+    description:
+      'Monkey D. Luffy and his Straw Hat Pirates sail the Grand Line in search of the legendary treasure, One Piece.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1244/138851l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-death-note',
+    kind: 'anime',
+    title: 'DEATH NOTE',
+    year: 2006,
+    genre: 'Mystery, Psychological Thriller',
+    description:
+      'High school genius Light Yagami discovers a supernatural notebook that kills anyone whose name is written in it.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/9/9453l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-fmab',
+    kind: 'anime',
+    title: 'FULLMETAL ALCHEMIST: BROTHERHOOD',
+    year: 2009,
+    genre: 'Action, Adventure, Fantasy',
+    description:
+      'Two brothers search for the Philosopher’s Stone to restore their bodies after a failed alchemy ritual.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1208/94745l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-solo-leveling',
+    kind: 'anime',
+    title: 'SOLO LEVELING',
+    year: 2024,
+    genre: 'Action, Fantasy',
+    description:
+      'The weakest hunter of all mankind, Sung Jinwoo, gains a mysterious system that lets him level up without limits.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1101/140219l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-chainsaw',
+    kind: 'anime',
+    title: 'CHAINSAW MAN',
+    year: 2022,
+    genre: 'Action, Dark Fantasy',
+    description:
+      'Denji merges with his devil dog Pochita to become Chainsaw Man and hunts devils for Public Safety.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1806/126216l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-spy',
+    kind: 'anime',
+    title: 'SPY X FAMILY',
+    year: 2022,
+    genre: 'Action, Comedy',
+    description:
+      'A master spy, an assassin, and a telepathic child form a fake family while hiding their true identities.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1441/122795l.jpg',
+    isSample: true,
+  },
+  {
+    id: 'sample-edgerunners',
+    kind: 'anime',
+    title: 'CYBERPUNK: EDGERUNNERS',
+    year: 2022,
+    genre: 'Sci-Fi, Action',
+    description:
+      'A street kid tries to survive in a technology- and body-modification-obsessed city by becoming an edgerunner.',
+    poster_url: 'https://cdn.myanimelist.net/images/anime/1818/126435l.jpg',
+    isSample: true,
+  },
+]
+
+const FALLBACK_POSTER =
+  'https://via.placeholder.com/300x450/1c1c22/f5a623?text=ANIME'
+
+export default function Anime() {
+  const { session } = useAuth()
+  const user = session?.user ?? null
+  const navigate = useNavigate()
+
+  const [items, setItems] = useState<AnimeTitle[]>([])
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set())
+  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
+  const [heroIndex, setHeroIndex] = useState(0)
+  const [topOffset, setTopOffset] = useState(0)
+  const [popularOffset, setPopularOffset] = useState(0)
+
+  // Modals
+  const [selected, setSelected] = useState<AnimeTitle | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
+  const [editingItem, setEditingItem] = useState<AnimeTitle | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
+  // Form state
+  const [formTitle, setFormTitle] = useState('')
+  const [formYear, setFormYear] = useState('')
+  const [formGenre, setFormGenre] = useState('')
+  const [formDesc, setFormDesc] = useState('')
+  const [formPoster, setFormPoster] = useState('')
+
+  async function loadAnime() {
+    if (!supabase) {
+      setItems(SAMPLE_ANIME)
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    const { data, error } = await supabase
+      .from('titles')
+      .select('*')
+      .eq('kind', 'anime')
+      .order('created_at', { ascending: false })
+
+    if (!error && data && data.length > 0) {
+      setItems(data as AnimeTitle[])
+    } else {
+      setItems(SAMPLE_ANIME)
+    }
+    setLoading(false)
+  }
+
+  async function loadFavorites() {
+    if (!user || !supabase) {
+      setFavoriteIds(new Set())
+      return
+    }
+    const { data } = await supabase
+      .from('favorites')
+      .select('title_id')
+      .eq('user_id', user.id)
+
+    if (data) {
+      setFavoriteIds(new Set(data.map((r) => r.title_id as string)))
+    }
+  }
+
+  useEffect(() => {
+    loadAnime()
+  }, [])
+
+  useEffect(() => {
+    loadFavorites()
+  }, [user])
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    if (!q) return items
+    return items.filter((item) => item.title.toLowerCase().includes(q))
+  }, [items, search])
+
+  const heroSlides = filtered.slice(0, 4)
+  const activeHero = heroSlides[heroIndex % Math.max(heroSlides.length, 1)]
+
+  const topRow = filtered.slice(topOffset, topOffset + 5)
+  const popularSource = filtered.length > 5 ? filtered.slice(1) : filtered
+  const popularRow = popularSource.slice(popularOffset, popularOffset + 5)
+
+  function openAddModal() {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+    setEditingItem(null)
+    setFormTitle('')
+    setFormYear('')
+    setFormGenre('')
+    setFormDesc('')
+    setFormPoster('')
+    setErrorMsg(null)
+    setFormOpen(true)
+  }
+
+  function openEditModal(item: AnimeTitle) {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+    setEditingItem(item)
+    setFormTitle(item.title)
+    setFormYear(item.year ? String(item.year) : '')
+    setFormGenre(item.genre ?? '')
+    setFormDesc(item.description ?? '')
+    setFormPoster(item.poster_url ?? '')
+    setErrorMsg(null)
+    setSelected(null)
+    setFormOpen(true)
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault()
+    if (!user || !supabase) return
+    if (!formTitle.trim()) {
+      setErrorMsg('Title is required.')
+      return
+    }
+
+    setSaving(true)
+    setErrorMsg(null)
+
+    const payload = {
+      kind: 'anime' as const,
+      title: formTitle.trim(),
+      year: formYear ? Number(formYear) : null,
+      genre: formGenre.trim() || null,
+      description: formDesc.trim() || null,
+      poster_url: formPoster.trim() || null,
+      updated_by: user.id,
+      updated_at: new Date().toISOString(),
+    }
+
+    if (editingItem && !editingItem.isSample) {
+      const { error } = await supabase
+        .from('titles')
+        .update(payload)
+        .eq('id', editingItem.id)
+
+      if (error) {
+        setErrorMsg(error.message)
+        setSaving(false)
+        return
+      }
+    } else {
+      const { error } = await supabase.from('titles').insert({
+        ...payload,
+        created_by: user.id,
+      })
+
+      if (error) {
+        setErrorMsg(error.message)
+        setSaving(false)
+        return
+      }
+    }
+
+    setSaving(false)
+    setFormOpen(false)
+    await loadAnime()
+  }
+
+  async function handleDelete() {
+    if (!selected || !user) return
+    if (selected.isSample || !supabase) {
+      setItems((prev) => prev.filter((i) => i.id !== selected.id))
+      setSelected(null)
+      setConfirmDelete(false)
+      return
+    }
+
+    setSaving(true)
+    const { error } = await supabase
+      .from('titles')
+      .delete()
+      .eq('id', selected.id)
+
+    setSaving(false)
+    if (error) {
+      setErrorMsg(error.message)
+      return
+    }
+    setSelected(null)
+    setConfirmDelete(false)
+    await loadAnime()
+  }
+
+  async function toggleFavorite(e: React.MouseEvent, item: AnimeTitle) {
+    e.stopPropagation()
+    if (!user) {
+      navigate('/login')
+      return
+    }
+    if (item.isSample || !supabase) {
+      setFavoriteIds((prev) => {
+        const next = new Set(prev)
+        if (next.has(item.id)) next.delete(item.id)
+        else next.add(item.id)
+        return next
+      })
+      return
+    }
+
+    const isFav = favoriteIds.has(item.id)
+    if (isFav) {
+      await supabase
+        .from('favorites')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('title_id', item.id)
+      setFavoriteIds((prev) => {
+        const next = new Set(prev)
+        next.delete(item.id)
+        return next
+      })
+    } else {
+      await supabase
+        .from('favorites')
+        .insert({ user_id: user.id, title_id: item.id })
+      setFavoriteIds((prev) => new Set(prev).add(item.id))
+    }
+  }
+
+  return (
+    <div className="anime-page">
+      {/* Top Bar */}
+      <div className="anime-topbar">
+        <div className="anime-brand">
+          <h1 className="anime-brand-title">ANIME</h1>
+          <span className="anime-brand-sub">SERIES &amp; MOVIES</span>
+        </div>
+
+        <div className="anime-controls">
+          <div className="anime-search-wrap">
+            <input
+              type="text"
+              className="anime-search-input"
+              placeholder="Search anime..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setTopOffset(0)
+                setPopularOffset(0)
+              }}
+            />
+            <span className="anime-search-icon">🔍</span>
+          </div>
+
+          {user && (
+            <button type="button" className="btn-gold" onClick={openAddModal}>
+              + Add Anime
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Hero Banner */}
+      {activeHero && (
+        <section
+          className="anime-hero"
+          style={{
+            backgroundImage: `url(${activeHero.poster_url || FALLBACK_POSTER})`,
+          }}
+        >
+          <div className="anime-hero-overlay" />
+          <div className="anime-hero-content">
+            <div className="anime-hero-inner">
+              <h2 className="anime-hero-title">{activeHero.title}</h2>
+
+              <div className="anime-hero-badges">
+                {activeHero.year && (
+                  <span className="anime-badge anime-badge-gold">
+                    {activeHero.year}
+                  </span>
+                )}
+                {activeHero.genre && (
+                  <span className="anime-badge">{activeHero.genre}</span>
+                )}
+                <span className="anime-badge">ANIME</span>
+              </div>
+
+              <p className="anime-hero-desc">
+                {activeHero.description || 'No description available.'}
+              </p>
+
+              <div className="anime-hero-actions">
+                <button
+                  type="button"
+                  className="btn-gold"
+                  onClick={() => {
+                    setConfirmDelete(false)
+                    setSelected(activeHero)
+                  }}
+                >
+                  View Details
+                </button>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={(e) => toggleFavorite(e, activeHero)}
+                >
+                  {favoriteIds.has(activeHero.id)
+                    ? '♥ Favourited'
+                    : '♡ Add Favourite'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {heroSlides.length > 1 && (
+            <div className="anime-hero-dots">
+              {heroSlides.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  aria-label={`Show ${slide.title}`}
+                  className={`anime-dot ${
+                    idx === heroIndex % heroSlides.length ? 'active' : ''
+                  }`}
+                  onClick={() => setHeroIndex(idx)}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {loading ? (
+        <div className="anime-empty">Loading anime catalogue...</div>
+      ) : filtered.length === 0 ? (
+        <div className="anime-empty">
+          No anime found matching "{search}".
+        </div>
+      ) : (
+        <>
+          {/* Section 1: Featured / Top Anime */}
+          <section className="anime-section">
+            <div className="anime-section-header">
+              <h3 className="anime-section-title">TOP ANIME</h3>
+              <div className="anime-section-line" />
+            </div>
+
+            <div className="anime-carousel-wrap">
+              {topOffset > 0 && (
+                <button
+                  type="button"
+                  className="anime-carousel-arrow left"
+                  onClick={() => setTopOffset((o) => Math.max(0, o - 1))}
+                  aria-label="Previous"
+                >
+                  ‹
+                </button>
+              )}
+
+              <div className="anime-poster-grid">
+                {topRow.map((item) => (
+                  <div
+                    key={item.id}
+                    className="anime-poster-card"
+                    onClick={() => {
+                      setConfirmDelete(false)
+                      setSelected(item)
+                    }}
+                  >
+                    <div className="anime-poster-frame">
+                      {item.year && (
+                        <span className="anime-year-badge">{item.year}</span>
+                      )}
+                      <button
+                        type="button"
+                        className={`anime-fav-btn ${
+                          favoriteIds.has(item.id) ? 'is-fav' : ''
+                        }`}
+                        onClick={(e) => toggleFavorite(e, item)}
+                        title="Toggle favourite"
+                      >
+                        {favoriteIds.has(item.id) ? '♥' : '♡'}
+                      </button>
+                      <img
+                        className="anime-poster-img"
+                        src={item.poster_url || FALLBACK_POSTER}
+                        alt={item.title}
+                        loading="lazy"
+                      />
+                    </div>
+                    <p className="anime-poster-title">{item.title}</p>
+                  </div>
+                ))}
+              </div>
+
+              {topOffset + 5 < filtered.length && (
+                <button
+                  type="button"
+                  className="anime-carousel-arrow"
+                  onClick={() => setTopOffset((o) => o + 1)}
+                  aria-label="Next"
+                >
+                  ›
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* Section 2: Popular Series */}
+          <section className="anime-section">
+            <div className="anime-section-header">
+              <h3 className="anime-section-title">POPULAR SERIES</h3>
+              <div className="anime-section-line" />
+            </div>
+
+            <div className="anime-carousel-wrap">
+              {popularOffset > 0 && (
+                <button
+                  type="button"
+                  className="anime-carousel-arrow left"
+                  onClick={() => setPopularOffset((o) => Math.max(0, o - 1))}
+                  aria-label="Previous"
+                >
+                  ‹
+                </button>
+              )}
+
+              <div className="anime-poster-grid">
+                {popularRow.map((item) => (
+                  <div
+                    key={`pop-${item.id}`}
+                    className="anime-poster-card"
+                    onClick={() => {
+                      setConfirmDelete(false)
+                      setSelected(item)
+                    }}
+                  >
+                    <div className="anime-poster-frame">
+                      {item.year && (
+                        <span className="anime-year-badge">{item.year}</span>
+                      )}
+                      <button
+                        type="button"
+                        className={`anime-fav-btn ${
+                          favoriteIds.has(item.id) ? 'is-fav' : ''
+                        }`}
+                        onClick={(e) => toggleFavorite(e, item)}
+                        title="Toggle favourite"
+                      >
+                        {favoriteIds.has(item.id) ? '♥' : '♡'}
+                      </button>
+                      <img
+                        className="anime-poster-img"
+                        src={item.poster_url || FALLBACK_POSTER}
+                        alt={item.title}
+                        loading="lazy"
+                      />
+                    </div>
+                    <p className="anime-poster-title">{item.title}</p>
+                  </div>
+                ))}
+              </div>
+
+              {popularOffset + 5 < popularSource.length && (
+                <button
+                  type="button"
+                  className="anime-carousel-arrow"
+                  onClick={() => setPopularOffset((o) => o + 1)}
+                  aria-label="Next"
+                >
+                  ›
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* Section 3: New Releases / Full Catalogue */}
+          <section className="anime-section">
+            <div className="anime-section-header">
+              <h3 className="anime-section-title">NEW RELEASES</h3>
+              <div className="anime-section-line" />
+            </div>
+
+            <div className="anime-compact-grid">
+              {filtered.map((item) => (
+                <div
+                  key={`grid-${item.id}`}
+                  className="anime-compact-card"
+                  onClick={() => {
+                    setConfirmDelete(false)
+                    setSelected(item)
+                  }}
+                >
+                  <img
+                    className="anime-compact-thumb"
+                    src={item.poster_url || FALLBACK_POSTER}
+                    alt={item.title}
+                    loading="lazy"
+                  />
+                  <div className="anime-compact-info">
+                    <h4 className="anime-compact-title">{item.title}</h4>
+                    <p className="anime-compact-desc">
+                      {item.description || 'No description available.'}
+                    </p>
+                    <span className="anime-compact-link">
+                      VIEW DETAILS →
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* Details Modal */}
+      {selected && (
+        <div
+          className="anime-modal-backdrop"
+          onClick={() => setSelected(null)}
+        >
+          <div className="anime-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="anime-modal-close"
+              onClick={() => setSelected(null)}
+              aria-label="Close"
+            >
+              ×
+            </button>
+
+            <div className="anime-detail-layout">
+              <img
+                className="anime-detail-poster"
+                src={selected.poster_url || FALLBACK_POSTER}
+                alt={selected.title}
+              />
+              <div>
+                <h2 style={{ margin: '0 0 0.5rem', textTransform: 'uppercase' }}>
+                  {selected.title}
+                </h2>
+                <div className="anime-hero-badges">
+                  {selected.year && (
+                    <span className="anime-badge anime-badge-gold">
+                      {selected.year}
+                    </span>
+                  )}
+                  {selected.genre && (
+                    <span className="anime-badge">{selected.genre}</span>
+                  )}
+                </div>
+                <p style={{ color: '#c8c8d2', lineHeight: 1.55, fontSize: '0.9rem' }}>
+                  {selected.description || 'No description provided.'}
+                </p>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '0.6rem',
+                    marginTop: '1.25rem',
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="btn-gold"
+                    onClick={(e) => toggleFavorite(e, selected)}
+                  >
+                    {favoriteIds.has(selected.id)
+                      ? '♥ Favourited'
+                      : '♡ Favourite'}
+                  </button>
+
+                  {user && (
+                    <>
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        onClick={() => openEditModal(selected)}
+                      >
+                        Edit
+                      </button>
+
+                      {!confirmDelete ? (
+                        <button
+                          type="button"
+                          className="btn-danger"
+                          onClick={() => setConfirmDelete(true)}
+                        >
+                          Delete
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn-danger"
+                          disabled={saving}
+                          onClick={handleDelete}
+                        >
+                          {saving ? 'Deleting...' : 'Confirm Delete?'}
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add / Edit Modal */}
+      {formOpen && (
+        <div
+          className="anime-modal-backdrop"
+          onClick={() => setFormOpen(false)}
+        >
+          <div className="anime-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="anime-modal-close"
+              onClick={() => setFormOpen(false)}
+              aria-label="Close"
+            >
+              ×
+            </button>
+
+            <h2 style={{ margin: '0 0 1.25rem', textTransform: 'uppercase' }}>
+              {editingItem ? 'Edit Anime' : 'Add Anime'}
+            </h2>
+
+            {errorMsg && (
+              <p style={{ color: '#ff6b6b', marginBottom: '1rem', fontSize: '0.85rem' }}>
+                {errorMsg}
+              </p>
+            )}
+
+            <form className="anime-form" onSubmit={handleSave}>
+              <div className="anime-form-group">
+                <label htmlFor="anime-title">Title *</label>
+                <input
+                  id="anime-title"
+                  type="text"
+                  required
+                  value={formTitle}
+                  onChange={(e) => setFormTitle(e.target.value)}
+                  placeholder="e.g. Sousou no Frieren"
+                />
+              </div>
+
+              <div className="anime-form-row">
+                <div className="anime-form-group">
+                  <label htmlFor="anime-year">Release Year</label>
+                  <input
+                    id="anime-year"
+                    type="number"
+                    value={formYear}
+                    onChange={(e) => setFormYear(e.target.value)}
+                    placeholder="2023"
+                  />
+                </div>
+                <div className="anime-form-group">
+                  <label htmlFor="anime-genre">Genre</label>
+                  <input
+                    id="anime-genre"
+                    type="text"
+                    value={formGenre}
+                    onChange={(e) => setFormGenre(e.target.value)}
+                    placeholder="Action, Fantasy"
+                  />
+                </div>
+              </div>
+
+              <div className="anime-form-group">
+                <label htmlFor="anime-poster">Poster Image URL</label>
+                <input
+                  id="anime-poster"
+                  type="url"
+                  value={formPoster}
+                  onChange={(e) => setFormPoster(e.target.value)}
+                  placeholder="https://..."
+                />
+              </div>
+
+              <div className="anime-form-group">
+                <label htmlFor="anime-desc">Short Description</label>
+                <textarea
+                  id="anime-desc"
+                  rows={3}
+                  value={formDesc}
+                  onChange={(e) => setFormDesc(e.target.value)}
+                  placeholder="Brief synopsis..."
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => setFormOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-gold" disabled={saving}>
+                  {saving ? 'Saving...' : 'Save Anime'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
