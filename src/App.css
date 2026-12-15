@@ -72,8 +72,9 @@
 .card-info h3 { margin: 0; font: 500 15px 'Playfair Display', serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-info p { margin: 5px 0 0; color: #89867e; font-size: 9px; }
 .card-info p span { margin: 0 4px; color: #d5ad69; }
-.favorite-btn { flex: 0 0 29px; width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid #ffffff24; border-radius: 50%; background: transparent; color: #88847d; font-size: 13px; cursor: pointer; transition: .2s; }
-.favorite-btn:hover, .favorite-btn.is-favorite { border-color: #b8756b; color: #d88378; background: #d8837814; }
+.favorite-btn { flex: 0 0 29px; width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid #ffad0075; border-radius: 50%; background: #ffa90010; color: #d3a347; font-size: 15px; cursor: pointer; transition: .2s; }
+.favorite-btn:hover { border-color: #ffc24d; color: #ffd884; background: #ffa90025; transform: scale(1.06); }
+.favorite-btn.is-favorite { border-color: #ff4d5d; color: #fff; background: #e93649; box-shadow: 0 0 12px #f03b4b55; }
 .card-actions { display: flex; gap: 13px; margin-top: 8px; }
 .card-actions button { color: #aaa69d; border: 0; background: none; font-size: 9px; text-decoration: underline; cursor: pointer; padding: 0; }
 .collection-footer { display: flex; justify-content: space-between; margin-top: 48px; padding-top: 17px; border-top: 1px solid var(--line); color: #77746d; font-size: 7px; letter-spacing: 1.5px; }
@@ -91,6 +92,7 @@
 .detail-meta { color: #c8a86f; font-size: 10px; }
 .detail-copy > p:last-of-type { color: #aaa69d; font-size: 12px; line-height: 1.8; }
 .detail-favorite { margin-top: 12px; }
+.detail-favorite.is-favorite { border-color: #ff4d5d; color: #fff; background: #e93649; }
 .modal-close { position: absolute; z-index: 2; top: 11px; right: 14px; color: #e5dfd3; font-size: 24px; }
 .form-modal { max-width: 480px; padding: 35px; }
 .form-modal form, .auth form { display: grid; gap: 14px; }
@@ -143,6 +145,7 @@ body:has(.anime-theme) .page { min-height: 100vh; }
 .anime-feature-actions { display: flex; gap: 10px; }
 .anime-feature-actions button { border: 1px solid #ffa900; padding: 10px 13px; background: #ffa900; color: #18120a; font-size: 8px; font-weight: 700; letter-spacing: .7px; cursor: pointer; }
 .anime-feature-actions button + button { border-color: #ffffff86; color: #fff; background: #0b0a0a73; }
+.anime-feature-actions .feature-favorite.is-favorite { border-color: #ff4d5d; color: #fff; background: #e93649; }
 .anime-feature-actions button:hover { background: #fff; border-color: #fff; color: #17110a; }
 .anime-feature-count { position: absolute; bottom: 20px; right: 8.3%; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 8px; letter-spacing: 1px; }
 .anime-feature-count i { width: 25px; height: 1px; background: #ffad00; }
@@ -189,7 +192,9 @@ body:has(.anime-theme) .page { min-height: 100vh; }
 .anime-theme .series-notice { margin: 0 0 15px; border-color: #ffa90061; color: #f2d49d; }
 .theme-filter { display: flex; align-items: center; gap: 13px; padding: 0 0 21px; margin-bottom: 23px; border-bottom: 1px solid #ffffff18; }
 .theme-filter-label, .theme-count { flex: 0 0 auto; color: #8b8580; font-size: 7px; letter-spacing: 1.2px; }
-.theme-count { margin-left: auto; color: #ffa900; }
+.theme-count-box { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 7px; margin-left: auto; }
+.theme-count { color: #ffa900; }
+.theme-add { padding: 8px 11px; font-size: 8px; }
 .theme-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .theme-chip { border: 1px solid #ffffff27; border-radius: 2px; padding: 7px 10px; color: #d4cec7; background: #ffffff05; font-size: 8px; cursor: pointer; transition: .2s; }
 .theme-chip:hover, .theme-chip.is-active { border-color: #ffa900; color: #15100a; background: #ffa900; }
@@ -198,5 +203,29 @@ body:has(.anime-theme) .page { min-height: 100vh; }
 .poster-fallback-mark { position: absolute; top: 15%; right: 12%; color: #ffad00; font-size: clamp(32px, 6vw, 72px); opacity: .8; text-shadow: 0 0 28px #ff9d0070; }
 .anime-poster .poster-art-fallback, .release-poster .poster-art-fallback { position: absolute; inset: 0; }
 .detail-modal .detail-poster.poster-art-fallback { position: relative; min-height: 340px; }
+.series-editor-backdrop { position: fixed; z-index: 30; inset: 0; display: grid; place-items: start center; overflow-y: auto; padding: max(24px, 5vh) 18px; background: #050407d9; backdrop-filter: blur(8px); }
+.series-add-page { width: min(590px, 100%); position: relative; padding: clamp(24px, 5vw, 42px); border: 1px solid #ffa90070; border-top: 3px solid #ffa900; background: radial-gradient(ellipse at 100% 0, #ff9d0014, transparent 40%), #100e11; box-shadow: 0 24px 100px #000b; }
+.editor-page-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #ffffff20; }
+.editor-page-number { color: #77716b; font-size: 7px; letter-spacing: 1px; }
+.series-add-page h2 { margin: 22px 0 5px; color: #fff7ed; font: 500 clamp(30px, 5vw, 42px) 'Playfair Display', serif; }
+.editor-intro { margin: 0 0 22px; color: #aaa29a; font-size: 10px; }
+.editor-login-note { margin: 0; color: #aaa29a; font-size: 9px; line-height: 1.6; }
+.editor-login-note a { color: #ffb000; }
+.series-add-page form { display: grid; gap: 15px; }
+.series-add-page label { display: grid; gap: 7px; color: #d2cbc2; font-size: 9px; letter-spacing: .6px; }
+.series-add-page input, .series-add-page textarea { width: 100%; border: 1px solid #ffffff24; border-radius: 1px; outline: none; background: #09080b; color: #f8f2e9; padding: 11px 12px; font: 10px 'DM Sans', sans-serif; resize: vertical; }
+.series-add-page input:focus, .series-add-page textarea:focus { border-color: #ffa900; }
+.series-add-page input::placeholder, .series-add-page textarea::placeholder { color: #726b64; }
+.editor-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; padding-top: 16px; border-top: 1px solid #ffffff20; }
+.editor-actions button { min-width: 103px; padding: 11px 14px; font-size: 9px; font-weight: 700; letter-spacing: .5px; cursor: pointer; }
+.editor-cancel { border: 1px solid #ffffff40; color: #f4eee6; background: transparent; }
+.editor-cancel:hover { border-color: #fff; }
+.editor-submit { border: 1px solid #ffa900; color: #171108; background: #ffa900; }
+.editor-submit:hover { border-color: #ffc653; background: #ffc653; }
+.editor-submit:disabled { cursor: not-allowed; opacity: .55; }
+.favorite-toast { position: fixed; z-index: 25; right: max(24px, calc((100vw - 1440px) / 2 + 30px)); bottom: 24px; display: flex; align-items: center; gap: 11px; width: min(390px, calc(100vw - 32px)); padding: 14px 16px; border: 1px solid #ffa900; background: #141014f5; color: #fff5e8; box-shadow: 0 12px 40px #0009; font-size: 11px; opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .2s, transform .2s; }
+.favorite-toast.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.favorite-toast > span { color: #ffa900; font-size: 16px; }
+.favorite-toast button { margin-left: auto; border: 0; background: transparent; color: #c9c1b7; font-size: 20px; cursor: pointer; }
 @media (max-width: 900px) { .anime-theme { width: calc(100% - 42px); margin-top: 28px; padding: 0 5%; } .anime-header { gap: 18px; } .anime-feature { margin-left: -5.6%; margin-right: -5.6%; padding-left: 5.6%; padding-right: 5.6%; } .anime-poster-grid { gap: 12px; } .anime-card-meta h3 { font-size: 10px; } .anime-release-grid { gap: 16px; } }
 @media (max-width: 620px) { .anime-theme { width: 100%; margin: 0; padding: 0 5%; } .anime-header { height: auto; min-height: 68px; flex-wrap: wrap; gap: 10px; padding: 11px 0; } .anime-logo { margin-right: auto; } .anime-nav { order: 3; flex-basis: 100%; justify-content: space-between; gap: 8px; padding: 7px 0 1px; } .anime-nav a { font-size: 7px; letter-spacing: .4px; } .anime-user { font-size: 7px; padding: 8px; } .anime-feature { min-height: 330px; margin-left: -5.6%; margin-right: -5.6%; padding: 38px 5.6% 49px; background-position: 58% center; } .anime-feature-copy { width: 78%; } .anime-feature-mark { font-size: 45px; } .anime-feature h1 { font-size: 27px; } .anime-description { max-width: 285px; font-size: 9px; } .anime-feature-count { right: 5.6%; } .anime-collection { padding-top: 22px; } .catalogue-toolbar { gap: 8px; margin-bottom: 16px; } .catalogue-search { min-height: 40px; gap: 7px; padding: 0 9px; } .catalogue-search input { font-size: 9px; } .catalogue-search kbd { display: none; } .catalogue-add { padding: 8px; font-size: 7px; } .theme-filter { align-items: flex-start; flex-wrap: wrap; gap: 10px; padding-bottom: 15px; margin-bottom: 20px; } .theme-filter-label { width: calc(100% - 50px); } .theme-count { margin-left: auto; } .theme-chips { order: 3; width: 100%; gap: 6px; } .theme-chip { padding: 7px 8px; font-size: 7px; } .anime-row-heading h2 { font-size: 14px; } .row-side-note { max-width: 120px; text-align: right; font-size: 6px; } .anime-poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; } .poster-row#popular .anime-poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; } .poster-row#popular .anime-card-meta h3 { font-size: 8px; } .poster-row#popular .anime-card-meta p { font-size: 7px; } .poster-row#popular .favorite-btn { display: none; } .anime-release-grid { grid-template-columns: 1fr; gap: 14px; } .anime-release { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; } .release-poster { width: 58px; } .anime-theme .collection-footer { gap: 10px; font-size: 5px; letter-spacing: .7px; } }

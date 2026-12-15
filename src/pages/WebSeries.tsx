@@ -43,6 +43,10 @@ const featureBackdrop = 'https://image.tmdb.org/t/p/original/9l1eZiJHmhr5jIlthMd
 
 const blank = { title: '', year: '', genre: '', description: '', poster_url: '' }
 
+function missingTitlesTable(error: { code?: string; message?: string }) {
+  return error.code === 'PGRST205' || error.message?.includes("Could not find the table 'public.titles'")
+}
+
 export default function WebSeries() {
   const { session } = useAuth()
   const [items, setItems] = useState<Series[]>([])
@@ -54,6 +58,7 @@ export default function WebSeries() {
   const [selected, setSelected] = useState<Series | null>(null)
   const [form, setForm] = useState(blank)
   const [notice, setNotice] = useState('')
+  const [favoriteMessage, setFavoriteMessage] = useState('')
 
   useEffect(() => {
     let active = true
@@ -64,7 +69,10 @@ export default function WebSeries() {
       }
       const { data, error } = await supabase.from('titles').select('id,title,year,genre,description,poster_url').eq('kind', 'web_series').order('created_at', { ascending: false })
       if (!active) return
-      if (error) { setNotice(error.message); setItems(samples) }
+      if (error) {
+        if (!missingTitlesTable(error)) setNotice(error.message)
+        setItems(samples)
+      }
       else setItems(data?.length ? [...data as Series[], ...samples] : samples)
       if (session) {
         const { data: favs } = await supabase.from('favorites').select('title_id').eq('user_id', session.user.id)
@@ -86,14 +94,17 @@ export default function WebSeries() {
   const popular = filtered.length > 1 ? [...filtered].reverse() : filtered
 
   async function toggleFavorite(item: Series) {
-    if (!session) { setNotice('Log in to save shows to your favorites.'); return }
+    if (!session) { setFavoriteMessage(`Log in to add ${item.title} to your favourites.`); return }
     if (!supabase) return
     const isFavorite = favorites.includes(item.id)
     const result = isFavorite
       ? await supabase.from('favorites').delete().eq('user_id', session.user.id).eq('title_id', item.id)
       : await supabase.from('favorites').insert({ user_id: session.user.id, title_id: item.id })
-    if (result.error) setNotice(result.error.message)
-    else setFavorites((current) => isFavorite ? current.filter((id) => id !== item.id) : [...current, item.id])
+    if (result.error) setFavoriteMessage(result.error.message)
+    else {
+      setFavorites((current) => isFavorite ? current.filter((id) => id !== item.id) : [...current, item.id])
+      setFavoriteMessage(isFavorite ? `${item.title} removed from favourites.` : `${item.title} added to favourites.`)
+    }
   }
 
   function openForm(item: Series | 'new') {
@@ -109,7 +120,10 @@ export default function WebSeries() {
     const result = isEdit
       ? await supabase.from('titles').update(payload).eq('id', dialog.id).select('id,title,year,genre,description,poster_url').single()
       : await supabase.from('titles').insert({ ...payload, created_by: session.user.id }).select('id,title,year,genre,description,poster_url').single()
-    if (result.error) { setNotice(result.error.message); return }
+    if (result.error) {
+      setNotice(missingTitlesTable(result.error) ? 'The catalogue database is not set up yet, so this series could not be saved.' : result.error.message)
+      return
+    }
     setItems((current) => isEdit ? current.map((item) => item.id === result.data.id ? result.data as Series : item) : [result.data as Series, ...current])
     setDialog(null)
     setNotice(isEdit ? 'Show updated.' : 'Show added to the collection.')
@@ -118,7 +132,7 @@ export default function WebSeries() {
   async function deleteTitle(item: Series) {
     if (!supabase || !window.confirm(`Remove “${item.title}” from the collection?`)) return
     const { error } = await supabase.from('titles').delete().eq('id', item.id)
-    if (error) setNotice(error.message)
+    if (error) setNotice(missingTitlesTable(error) ? 'The catalogue database is not set up yet, so this series could not be removed.' : error.message)
     else { setItems((current) => current.filter((entry) => entry.id !== item.id)); setSelected(null); setNotice('Show removed.') }
   }
 
@@ -136,7 +150,7 @@ export default function WebSeries() {
           <h1>{featured.title}</h1>
           <div className="anime-tags"><span>{featured.year || 'FEATURED'}</span><span>{featured.genre || 'SERIES'}</span><span>✦ FAN FAVORITE</span></div>
           <p className="anime-description">{featured.description || 'Discover a new story to make your own. Browse the collection and find your next favorite.'}</p>
-          <div className="anime-feature-actions"><button onClick={() => setSelected(featured)}>▶ &nbsp; EXPLORE SHOW</button><button onClick={() => void toggleFavorite(featured)}>♡ &nbsp; SAVE TO FAVORITES</button></div>
+          <div className="anime-feature-actions"><button onClick={() => setSelected(featured)}>▶ &nbsp; EXPLORE SHOW</button><button className={favorites.includes(featured.id) ? 'feature-favorite is-favorite' : 'feature-favorite'} onClick={() => void toggleFavorite(featured)}>{favorites.includes(featured.id) ? '♥ &nbsp; SAVED TO FAVOURITES' : '♡ &nbsp; ADD TO FAVOURITES'}</button></div>
         </div>
         <span className="anime-feature-count">01 <i /> {items.length.toString().padStart(2, '0')}</span>
       </section>
@@ -144,12 +158,14 @@ export default function WebSeries() {
       <section className="collection anime-collection" id="collection">
         <div className="catalogue-toolbar">
           <label className="catalogue-search"><span aria-hidden="true">⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search series by title, genre, or year…" aria-label="Search series by title, genre, or year" /><kbd>SEARCH</kbd></label>
-          {session && <button className="anime-add catalogue-add" onClick={() => openForm('new')}>＋ ADD A SERIES</button>}
         </div>
         <div className="theme-filter" aria-label="Filter series by story theme">
           <span className="theme-filter-label">BROWSE BY THEME</span>
           <div className="theme-chips">{themes.map((label) => <button key={label} type="button" className={theme === label ? 'theme-chip is-active' : 'theme-chip'} aria-pressed={theme === label} onClick={() => setTheme(label)}>{label === 'Love' ? '♥ Love' : label}</button>)}</div>
-          <span className="theme-count">{filtered.length} SHOW{filtered.length === 1 ? '' : 'S'}</span>
+          <div className="theme-count-box">
+            <button className="anime-add theme-add" onClick={() => openForm('new')}>＋ ADD SERIES</button>
+            <span className="theme-count">{filtered.length} SHOW{filtered.length === 1 ? '' : 'S'}</span>
+          </div>
         </div>
         <section className="poster-row" id="popular">
           <div className="anime-row-heading"><div><span>01 / THE LINEUP</span><h2>{theme === 'All themes' ? 'FEATURED SERIES' : `${theme.toUpperCase()} SERIES`}</h2></div><span className="row-side-note">HANDPICKED FOR YOUR WATCHLIST</span></div>
@@ -159,21 +175,23 @@ export default function WebSeries() {
               <PosterImage src={item.poster_url} title={item.title} />
               <span className="anime-poster-shade" /><span className="anime-year">{item.year || 'SERIES'}</span><span className="anime-view">VIEW DETAILS ↗</span>
             </button>
-            <div className="anime-card-meta"><div><h3>{item.title}</h3><p>{item.genre || 'Series'}</p></div><button className={`favorite-btn ${favorites.includes(item.id) ? 'is-favorite' : ''}`} onClick={() => void toggleFavorite(item)} aria-label={favorites.includes(item.id) ? `Remove ${item.title} from favorites` : `Add ${item.title} to favorites`} aria-pressed={favorites.includes(item.id)}>♥</button></div>
+            <div className="anime-card-meta"><div><h3>{item.title}</h3><p>{item.genre || 'Series'}</p></div><button className={`favorite-btn ${favorites.includes(item.id) ? 'is-favorite' : ''}`} onClick={() => void toggleFavorite(item)} aria-label={favorites.includes(item.id) ? `Remove ${item.title} from favourites` : `Add ${item.title} to favourites`} aria-pressed={favorites.includes(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button></div>
             {session && !item.id.startsWith('sample-') && <div className="card-actions"><button onClick={() => openForm(item)}>Edit</button><button onClick={() => void deleteTitle(item)}>Remove</button></div>}
           </article>)}</div> : <div className="empty-state">No shows found<span>Try another search.</span></div>}
         </section>
         <section className="poster-row" id="popular-picks">
           <div className="anime-row-heading"><div><span>02 / MOST LOVED</span><h2>POPULAR SERIES</h2></div><a href="#collection">VIEW ALL <b>↗</b></a></div>
-          <div className="anime-poster-grid">{popular.slice(0, 5).map((item) => <article className="anime-card" key={`popular-${item.id}`}><button className="anime-poster" onClick={() => setSelected(item)} aria-label={`View ${item.title}`}><PosterImage src={item.poster_url} title={item.title} /><span className="anime-poster-shade" /><span className="anime-year">{item.year || 'SERIES'}</span><span className="anime-view">VIEW DETAILS ↗</span></button><div className="anime-card-meta"><div><h3>{item.title}</h3><p>{item.genre || 'Series'}</p></div><button className={`favorite-btn ${favorites.includes(item.id) ? 'is-favorite' : ''}`} onClick={() => void toggleFavorite(item)} aria-label={`Favorite ${item.title}`} aria-pressed={favorites.includes(item.id)}>♥</button></div></article>)}</div>
+          <div className="anime-poster-grid">{popular.slice(0, 5).map((item) => <article className="anime-card" key={`popular-${item.id}`}><button className="anime-poster" onClick={() => setSelected(item)} aria-label={`View ${item.title}`}><PosterImage src={item.poster_url} title={item.title} /><span className="anime-poster-shade" /><span className="anime-year">{item.year || 'SERIES'}</span><span className="anime-view">VIEW DETAILS ↗</span></button><div className="anime-card-meta"><div><h3>{item.title}</h3><p>{item.genre || 'Series'}</p></div><button className={`favorite-btn ${favorites.includes(item.id) ? 'is-favorite' : ''}`} onClick={() => void toggleFavorite(item)} aria-label={favorites.includes(item.id) ? `Remove ${item.title} from favourites` : `Add ${item.title} to favourites`} aria-pressed={favorites.includes(item.id)}>{favorites.includes(item.id) ? '♥' : '♡'}</button></div></article>)}</div>
         </section>
         <section className="new-release-row" id="new-releases"><div className="anime-row-heading"><div><span>03 / FRESHLY ADDED</span><h2>NEW RELEASES</h2></div><span className="row-side-note">THE LATEST FROM THE COLLECTION</span></div>
           <div className="anime-release-grid">{filtered.slice(0, 6).map((item) => <article className="anime-release" key={`release-${item.id}`}><button className="release-poster" onClick={() => setSelected(item)} aria-label={`View ${item.title}`}><PosterImage src={item.poster_url} title={item.title} /></button><div><span className="release-label">{item.year || 'NEW'} · {item.genre || 'SERIES'}</span><h3>{item.title}</h3><p>{item.description || 'A new story is waiting in the collection.'}</p><button className="release-link" onClick={() => setSelected(item)}>EXPLORE SHOW <b>⟶</b></button></div></article>)}</div>
         </section>
         <div className="collection-footer"><span>FAVSCREEN · YOUR SCREEN, YOUR STORIES</span><span>MORE STORIES, ALWAYS IN THE MAKING <b>✳</b></span></div>
       </section>
-      {selected && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null) }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" onClick={() => setSelected(null)} aria-label="Close">×</button><PosterImage className="detail-poster" src={selected.poster_url} title={selected.title} /><div className="detail-copy"><span className="section-kicker">SERIES SPOTLIGHT</span><h2 id="detail-title">{selected.title}</h2><p className="detail-meta">{selected.year || 'Year unknown'} <span>·</span> {selected.genre || 'Series'}</p><p>{selected.description || 'A story waiting to be discovered.'}</p><button className="add-show detail-favorite" onClick={() => void toggleFavorite(selected)}>{favorites.includes(selected.id) ? '♥ Saved to favorites' : '♡ Add to favorites'}</button></div></section></div>}
-      {dialog && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setDialog(null) }}><section className="form-modal" role="dialog" aria-modal="true" aria-labelledby="form-title"><button className="modal-close" onClick={() => setDialog(null)} aria-label="Close">×</button><span className="section-kicker">FAVSCREEN COLLECTION</span><h2 id="form-title">{dialog === 'new' ? 'Add a show.' : 'Edit the details.'}</h2><form onSubmit={saveTitle}><label>Title<input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label><div className="form-row"><label>Release year<input type="number" min="1900" max="2100" value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} /></label><label>Genre<input value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })} /></label></div><label>Poster image URL<input type="url" value={form.poster_url} onChange={(e) => setForm({ ...form, poster_url: e.target.value })} placeholder="https://…" /></label><label>Short description<textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label><button className="add-show submit-show" type="submit">{dialog === 'new' ? 'Add to collection' : 'Save changes'} <span>↗</span></button></form></section></div>}
+      <div className={`favorite-toast ${favoriteMessage ? 'is-visible' : ''}`} role="status" aria-live="polite"><span>♥</span>{favoriteMessage}<button onClick={() => setFavoriteMessage('')} aria-label="Dismiss favourites message">×</button></div>
+      {selected && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null) }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" onClick={() => setSelected(null)} aria-label="Close">×</button><PosterImage className="detail-poster" src={selected.poster_url} title={selected.title} /><div className="detail-copy"><span className="section-kicker">SERIES SPOTLIGHT</span><h2 id="detail-title">{selected.title}</h2><p className="detail-meta">{selected.year || 'Year unknown'} <span>·</span> {selected.genre || 'Series'}</p><p>{selected.description || 'A story waiting to be discovered.'}</p><button className={`add-show detail-favorite ${favorites.includes(selected.id) ? 'is-favorite' : ''}`} onClick={() => void toggleFavorite(selected)}>{favorites.includes(selected.id) ? '♥ Saved to favourites' : '♡ Add to favourites'}</button></div></section></div>}
+      {dialog === 'new' && <div className="series-editor-backdrop"><section className="series-add-page" role="dialog" aria-modal="true" aria-labelledby="form-title"><div className="editor-page-top"><span className="section-kicker">FAVSCREEN · NEW SERIES</span><span className="editor-page-number">CATALOGUE ENTRY / 01</span></div><h2 id="form-title">Add a series.</h2><p className="editor-intro">{session ? 'Add the details below to bring a new story into the collection.' : 'Sign in to add a new story to the collection.'}</p><form onSubmit={saveTitle}><label>Series title<input required autoFocus value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. The Bear" /></label><div className="form-row"><label>Release year<input type="number" min="1900" max="2100" value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} placeholder="2024" /></label><label>Theme / genre<input value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })} placeholder="Comedy · Drama" /></label></div><label>Poster image URL<input type="url" value={form.poster_url} onChange={(e) => setForm({ ...form, poster_url: e.target.value })} placeholder="https://…" /></label><label>Short description<textarea rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What is this series about?" /></label>{!session && <p className="editor-login-note">You can browse the collection without an account. To submit a series, <NavLink to="/login" onClick={() => setDialog(null)}>log in</NavLink>.</p>}<div className="editor-actions"><button className="editor-cancel" type="button" onClick={() => setDialog(null)}>Cancel</button><button className="editor-submit" type="submit" disabled={!session}>＋ Add series</button></div></form></section></div>}
+      {dialog && dialog !== 'new' && <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setDialog(null) }}><section className="form-modal" role="dialog" aria-modal="true" aria-labelledby="form-title"><button className="modal-close" onClick={() => setDialog(null)} aria-label="Close">×</button><span className="section-kicker">FAVSCREEN COLLECTION</span><h2 id="form-title">Edit the details.</h2><form onSubmit={saveTitle}><label>Title<input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label><div className="form-row"><label>Release year<input type="number" min="1900" max="2100" value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} /></label><label>Genre<input value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })} /></label></div><label>Poster image URL<input type="url" value={form.poster_url} onChange={(e) => setForm({ ...form, poster_url: e.target.value })} placeholder="https://…" /></label><label>Short description<textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label><button className="add-show submit-show" type="submit">Save changes <span>↗</span></button></form></section></div>}
     </div>
   )
 }
