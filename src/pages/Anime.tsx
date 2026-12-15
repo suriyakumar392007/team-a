@@ -446,6 +446,11 @@ export default function Anime() {
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [sortMode, setSortMode] = useState<'recent' | 'az'>('recent')
+  const [bookmarksOnly, setBookmarksOnly] = useState(false)
+  const [selectedGenre, setSelectedGenre] = useState<
+    'All' | 'Action' | 'Comedy' | 'Romantic' | 'Thriller'
+  >('All')
   const [heroIndex, setHeroIndex] = useState(0)
   const [topOffset, setTopOffset] = useState(0)
   const [popularOffset, setPopularOffset] = useState(0)
@@ -511,9 +516,32 @@ export default function Anime() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return items
-    return items.filter((item) => item.title.toLowerCase().includes(q))
-  }, [items, search])
+    const list = items.filter((item) => {
+      if (q && !item.title.toLowerCase().includes(q)) return false
+      if (bookmarksOnly && !favoriteIds.has(item.id)) return false
+      if (selectedGenre !== 'All') {
+        const g = (item.genre ?? '').toLowerCase()
+        if (selectedGenre === 'Romantic') {
+          if (!g.includes('romanc') && !g.includes('romantic')) return false
+        } else if (!g.includes(selectedGenre.toLowerCase())) {
+          return false
+        }
+      }
+      return true
+    })
+
+    if (sortMode === 'az') {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title))
+    }
+
+    // Recently added to old ones (newest year / created_at first)
+    return [...list].sort((a, b) => {
+      if (a.created_at && b.created_at) {
+        return b.created_at.localeCompare(a.created_at)
+      }
+      return (b.year ?? 0) - (a.year ?? 0)
+    })
+  }, [items, search, bookmarksOnly, selectedGenre, sortMode, favoriteIds])
 
   const heroSlides = filtered.slice(0, 4)
   const activeHero = heroSlides[heroIndex % Math.max(heroSlides.length, 1)]
@@ -671,9 +699,48 @@ export default function Anime() {
     <div className="anime-page">
       {/* Top Bar */}
       <div className="anime-topbar">
-        <div className="anime-brand">
-          <h1 className="anime-brand-title">ANIME</h1>
-          <span className="anime-brand-sub">SERIES &amp; MOVIES</span>
+        <div className="anime-subnav">
+          <button
+            type="button"
+            className={`anime-nav-pill ${sortMode === 'az' ? 'active' : ''}`}
+            onClick={() =>
+              setSortMode((m) => (m === 'az' ? 'recent' : 'az'))
+            }
+          >
+            A-Z
+          </button>
+
+          <button
+            type="button"
+            className={`anime-nav-pill ${bookmarksOnly ? 'active' : ''}`}
+            onClick={() => setBookmarksOnly((b) => !b)}
+          >
+            Bookmarks
+          </button>
+
+          <select
+            className="anime-genre-select"
+            aria-label="Filter by genre"
+            value={selectedGenre}
+            onChange={(e) => {
+              setSelectedGenre(
+                e.target.value as
+                  | 'All'
+                  | 'Action'
+                  | 'Comedy'
+                  | 'Romantic'
+                  | 'Thriller',
+              )
+              setTopOffset(0)
+              setPopularOffset(0)
+            }}
+          >
+            <option value="All">Genre: All</option>
+            <option value="Action">Action</option>
+            <option value="Comedy">Comedy</option>
+            <option value="Romantic">Romantic</option>
+            <option value="Thriller">Thriller</option>
+          </select>
         </div>
 
         <div className="anime-controls">
@@ -979,14 +1046,12 @@ export default function Anime() {
                   {selected.title}
                 </h2>
                 <div className="anime-hero-badges">
-                  {selected.year && (
-                    <span className="anime-badge anime-badge-gold">
-                      {selected.year}
-                    </span>
-                  )}
-                  {selected.genre && (
-                    <span className="anime-badge">{selected.genre}</span>
-                  )}
+                  <span className="anime-badge anime-badge-gold">
+                    Launched: {selected.year ?? 'N/A'}
+                  </span>
+                  <span className="anime-badge">
+                    Genre: {selected.genre || 'N/A'}
+                  </span>
                 </div>
                 <p style={{ color: '#c8c8d2', lineHeight: 1.55, fontSize: '0.9rem' }}>
                   {selected.description || 'No description provided.'}

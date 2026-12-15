@@ -612,3 +612,52 @@
     width: 100%;
   }
 }
+
+/* Sub-nav: A-Z, Bookmarks, Genre filters */
+.anime-subnav {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.anime-nav-pill {
+  background: #1c1c22;
+  border: 1px solid #2e2e38;
+  color: #c8c8d2;
+  padding: 0.42rem 0.85rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.anime-nav-pill:hover {
+  border-color: #f5a623;
+  color: #ffffff;
+}
+
+.anime-nav-pill.active {
+  background: #f5a623;
+  border-color: #f5a623;
+  color: #111113;
+  font-weight: 700;
+}
+
+.anime-genre-select {
+  background: #1c1c22;
+  border: 1px solid #2e2e38;
+  color: #ffffff;
+  padding: 0.42rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.anime-genre-select:focus {
+  border-color: #f5a623;
+}
