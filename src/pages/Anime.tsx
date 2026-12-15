@@ -13,6 +13,7 @@ export interface AnimeTitle {
   description: string | null
   poster_url: string | null
   banner_url?: string | null
+  isUpcoming?: boolean
   created_by?: string | null
   updated_by?: string | null
   created_at?: string
@@ -443,6 +444,7 @@ export default function Anime() {
   const navigate = useNavigate()
 
   const [items, setItems] = useState<AnimeTitle[]>([])
+  const [upcomingItems, setUpcomingItems] = useState<AnimeTitle[]>([])
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -471,23 +473,91 @@ export default function Anime() {
   const [formPoster, setFormPoster] = useState('')
 
   async function loadAnime() {
-    if (!supabase) {
-      setItems(SAMPLE_ANIME)
-      setLoading(false)
-      return
-    }
     setLoading(true)
-    const { data, error } = await supabase
-      .from('titles')
-      .select('*')
-      .eq('kind', 'anime')
-      .order('created_at', { ascending: false })
 
-    if (!error && data && data.length > 0) {
-      setItems(data as AnimeTitle[])
-    } else {
-      setItems(SAMPLE_ANIME)
+    let dbItems: AnimeTitle[] = []
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('titles')
+        .select('*')
+        .eq('kind', 'anime')
+        .order('created_at', { ascending: false })
+
+      if (!error && data && data.length > 0) {
+        dbItems = data as AnimeTitle[]
+      }
     }
+
+    // Fetch live anime + upcoming anime from Jikan (MyAnimeList) API
+    let webItems: AnimeTitle[] = []
+    let webUpcoming: AnimeTitle[] = []
+    try {
+      const [topRes, upcomingRes] = await Promise.all([
+        fetch('https://api.jikan.moe/v4/top/anime?limit=25'),
+        fetch('https://api.jikan.moe/v4/seasons/upcoming?limit=15'),
+      ])
+
+      if (topRes.ok) {
+        const topJson = await topRes.json()
+        webItems = (topJson.data ?? []).map((a: Record<string, unknown>) => ({
+          id: `jikan-${a.mal_id}`,
+          kind: 'anime' as const,
+          title: String(a.title ?? '').toUpperCase(),
+          year: (a.year as number | null) ?? null,
+          genre:
+            Array.isArray(a.genres) && a.genres.length > 0
+              ? a.genres
+                .map((g: { name?: string }) => g.name)
+                .filter(Boolean)
+                .join(', ')
+              : null,
+          description: (a.synopsis as string | null) ?? null,
+          poster_url:
+            ((a.images as { jpg?: { large_image_url?: string } })?.jpg
+              ?.large_image_url as string | null) ?? null,
+          isSample: true,
+        }))
+      }
+
+      if (upcomingRes.ok) {
+        const upJson = await upcomingRes.json()
+        webUpcoming = (upJson.data ?? []).map((a: Record<string, unknown>) => ({
+          id: `jikan-up-${a.mal_id}`,
+          kind: 'anime' as const,
+          title: String(a.title ?? '').toUpperCase(),
+          year: (a.year as number | null) ?? null,
+          genre:
+            Array.isArray(a.genres) && a.genres.length > 0
+              ? a.genres
+                .map((g: { name?: string }) => g.name)
+                .filter(Boolean)
+                .join(', ')
+              : null,
+          description: (a.synopsis as string | null) ?? null,
+          poster_url:
+            ((a.images as { jpg?: { large_image_url?: string } })?.jpg
+              ?.large_image_url as string | null) ?? null,
+          isSample: true,
+          isUpcoming: true,
+        }))
+      }
+    } catch {
+      // Fallback to SAMPLE_ANIME if offline
+    }
+
+    const baseList = dbItems.length > 0 ? dbItems : SAMPLE_ANIME
+    const seen = new Set(baseList.map((i) => i.title.trim().toLowerCase()))
+    const merged = [...baseList]
+    for (const w of webItems) {
+      const key = w.title.trim().toLowerCase()
+      if (!seen.has(key)) {
+        seen.add(key)
+        merged.push(w)
+      }
+    }
+
+    setItems(merged)
+    setUpcomingItems(webUpcoming)
     setLoading(false)
   }
 
@@ -725,11 +795,11 @@ export default function Anime() {
             onChange={(e) => {
               setSelectedGenre(
                 e.target.value as
-                  | 'All'
-                  | 'Action'
-                  | 'Comedy'
-                  | 'Romantic'
-                  | 'Thriller',
+                | 'All'
+                | 'Action'
+                | 'Comedy'
+                | 'Romantic'
+                | 'Thriller',
               )
               setTopOffset(0)
               setPopularOffset(0)
@@ -825,9 +895,8 @@ export default function Anime() {
                   key={slide.id}
                   type="button"
                   aria-label={`Show ${slide.title}`}
-                  className={`anime-dot ${
-                    idx === heroIndex % heroSlides.length ? 'active' : ''
-                  }`}
+                  className={`anime-dot ${idx === heroIndex % heroSlides.length ? 'active' : ''
+                    }`}
                   onClick={() => setHeroIndex(idx)}
                 />
               ))}
@@ -879,9 +948,8 @@ export default function Anime() {
                       )}
                       <button
                         type="button"
-                        className={`anime-fav-btn ${
-                          favoriteIds.has(item.id) ? 'is-fav' : ''
-                        }`}
+                        className={`anime-fav-btn ${favoriteIds.has(item.id) ? 'is-fav' : ''
+                          }`}
                         onClick={(e) => toggleFavorite(e, item)}
                         title="Toggle favourite"
                       >
@@ -947,9 +1015,8 @@ export default function Anime() {
                       )}
                       <button
                         type="button"
-                        className={`anime-fav-btn ${
-                          favoriteIds.has(item.id) ? 'is-fav' : ''
-                        }`}
+                        className={`anime-fav-btn ${favoriteIds.has(item.id) ? 'is-fav' : ''
+                          }`}
                         onClick={(e) => toggleFavorite(e, item)}
                         title="Toggle favourite"
                       >
@@ -979,6 +1046,52 @@ export default function Anime() {
               )}
             </div>
           </section>
+
+          {/* Section 2.5: Upcoming Anime */}
+          {upcomingItems.length > 0 && (
+            <section className="anime-section">
+              <div className="anime-section-header">
+                <h3 className="anime-section-title">UPCOMING</h3>
+                <div className="anime-section-line" />
+              </div>
+
+              <div className="anime-poster-grid">
+                {upcomingItems.slice(0, 10).map((item) => (
+                  <div
+                    key={item.id}
+                    className="anime-poster-card"
+                    onClick={() => {
+                      setConfirmDelete(false)
+                      setSelected(item)
+                    }}
+                  >
+                    <div className="anime-poster-frame">
+                      {item.year && (
+                        <span className="anime-year-badge">{item.year}</span>
+                      )}
+                      <span className="anime-upcoming-badge">Upcoming</span>
+                      <button
+                        type="button"
+                        className={`anime-fav-btn ${favoriteIds.has(item.id) ? 'is-fav' : ''
+                          }`}
+                        onClick={(e) => toggleFavorite(e, item)}
+                        title="Toggle favourite"
+                      >
+                        {favoriteIds.has(item.id) ? '♥' : '♡'}
+                      </button>
+                      <img
+                        className="anime-poster-img"
+                        src={item.poster_url || FALLBACK_POSTER}
+                        alt={item.title}
+                        loading="lazy"
+                      />
+                    </div>
+                    <p className="anime-poster-title">{item.title}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Section 3: New Releases / Full Catalogue */}
           <section className="anime-section">

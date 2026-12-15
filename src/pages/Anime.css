@@ -154,13 +154,11 @@
 .anime-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-      90deg,
+  background: linear-gradient(90deg,
       rgba(17, 17, 19, 0.96) 0%,
       rgba(17, 17, 19, 0.85) 38%,
       rgba(17, 17, 19, 0.25) 75%,
-      rgba(17, 17, 19, 0.5) 100%
-    ),
+      rgba(17, 17, 19, 0.5) 100%),
     linear-gradient(180deg, rgba(17, 17, 19, 0.2) 60%, #111113 100%);
 }
 
@@ -590,6 +588,7 @@
   .anime-poster-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
   .anime-compact-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -599,15 +598,19 @@
   .anime-poster-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .anime-compact-grid {
     grid-template-columns: 1fr;
   }
+
   .anime-detail-layout {
     flex-direction: column;
   }
+
   .anime-hero-title {
     font-size: 2rem;
   }
+
   .anime-search-input {
     width: 100%;
   }
@@ -660,4 +663,34 @@
 
 .anime-genre-select:focus {
   border-color: #f5a623;
+}
+
+.anime-upcoming-badge {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  background: rgba(17, 17, 19, 0.88);
+  border: 1px solid rgba(245, 166, 35, 0.6);
+  color: #f5a623;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  z-index: 2;
+}
+
+.anime-upcoming-badge {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  background: rgba(17, 17, 19, 0.88);
+  border: 1px solid rgba(245, 166, 35, 0.6);
+  color: #f5a623;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  z-index: 2;
 }
