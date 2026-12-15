@@ -13,6 +13,7 @@ export interface AnimeTitle {
   description: string | null
   poster_url: string | null
   banner_url?: string | null
+  score?: number | null
   isUpcoming?: boolean
   created_by?: string | null
   updated_by?: string | null
@@ -829,6 +830,20 @@ export default function Anime() {
             <span className="anime-search-icon">🔍</span>
           </div>
 
+          <button
+            type="button"
+            className="anime-nav-pill"
+            onClick={() => {
+              if (filtered.length === 0) return
+              const pick = filtered[Math.floor(Math.random() * filtered.length)]
+              setConfirmDelete(false)
+              setSelected(pick)
+            }}
+            title="Pick a random anime"
+          >
+            🎲 Surprise Me
+          </button>
+
           <button type="button" className="btn-gold" onClick={openAddModal}>
             + Add Anime
           </button>
@@ -1165,6 +1180,11 @@ export default function Anime() {
                   <span className="anime-badge">
                     Genre: {selected.genre || 'N/A'}
                   </span>
+                  {selected.score && (
+                    <span className="anime-badge anime-badge-gold">
+                      ★ {selected.score.toFixed(1)}
+                    </span>
+                  )}
                 </div>
                 <p style={{ color: '#c8c8d2', lineHeight: 1.55, fontSize: '0.9rem' }}>
                   {selected.description || 'No description provided.'}
