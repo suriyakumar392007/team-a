@@ -53,6 +53,7 @@ export default function WebSeries() {
   const [favorites, setFavorites] = useState<string[]>([])
   const [query, setQuery] = useState('')
   const [theme, setTheme] = useState('All themes')
+  const [slideIndex, setSlideIndex] = useState(0)
   const [loading, setLoading] = useState(true)
   const [dialog, setDialog] = useState<Series | 'new' | null>(null)
   const [selected, setSelected] = useState<Series | null>(null)
@@ -90,8 +91,22 @@ export default function WebSeries() {
     const matchesTheme = theme === 'All themes' || (theme === 'Love' ? /love|romance|romantic/.test(genres) : genres.includes(theme.toLowerCase()))
     return matchesSearch && matchesTheme
   }), [items, query, theme])
-  const featured = filtered[0] ?? samples[0]
+  const spotlightSeries = filtered.slice(0, 5)
+  const featured = spotlightSeries[slideIndex] ?? samples[0]
   const popular = filtered.length > 1 ? [...filtered].reverse() : filtered
+
+  useEffect(() => {
+    setSlideIndex(0)
+    if (filtered.length < 2) return
+    const timer = window.setInterval(() => setSlideIndex((current) => (current + 1) % Math.min(filtered.length, 5)), 5500)
+    return () => window.clearInterval(timer)
+  }, [query, theme, filtered.length])
+
+  function moveSlide(direction: -1 | 1) {
+    const count = Math.min(filtered.length, 5)
+    if (!count) return
+    setSlideIndex((current) => (current + direction + count) % count)
+  }
 
   async function toggleFavorite(item: Series) {
     if (!session) { setFavoriteMessage(`Log in to add ${item.title} to your favourites.`); return }
@@ -143,8 +158,8 @@ export default function WebSeries() {
         <nav className="anime-nav" aria-label="Collection sections"><a href="#collection">SERIES</a><a href="#popular-picks">POPULAR</a><a href="#new-releases">NEW RELEASES</a><a href="#collection">COLLECTION</a></nav>
         <NavUser />
       </header>
-      <section className="anime-feature" id="top" style={{ backgroundImage: `linear-gradient(90deg, #110c0e 0%, #110c0eed 33%, #110c0e7a 62%, #110c0e25 100%), linear-gradient(0deg, #09080c 0%, transparent 44%), url("${featured.id.startsWith('sample-') ? featureBackdrop : featured.poster_url || featureBackdrop}")` }}>
-        <div className="anime-feature-copy">
+      <section className="anime-feature" id="top" style={{ backgroundImage: `linear-gradient(90deg, #110c0e 0%, #110c0eed 33%, #110c0e7a 62%, #110c0e25 100%), linear-gradient(0deg, #09080c 0%, transparent 44%), url("${featured.poster_url || featureBackdrop}")` }}>
+        <div className="anime-feature-copy" key={featured.id}>
           <span className="anime-overline"><i /> SERIES SPOTLIGHT <i /></span>
           <p className="anime-feature-mark">FAV<span>SCREEN</span></p>
           <h1>{featured.title}</h1>
@@ -152,7 +167,12 @@ export default function WebSeries() {
           <p className="anime-description">{featured.description || 'Discover a new story to make your own. Browse the collection and find your next favorite.'}</p>
           <div className="anime-feature-actions"><button onClick={() => setSelected(featured)}>▶ &nbsp; EXPLORE SHOW</button><button className={favorites.includes(featured.id) ? 'feature-favorite is-favorite' : 'feature-favorite'} onClick={() => void toggleFavorite(featured)}>{favorites.includes(featured.id) ? '♥ &nbsp; SAVED TO FAVOURITES' : '♡ &nbsp; ADD TO FAVOURITES'}</button></div>
         </div>
-        <span className="anime-feature-count">01 <i /> {items.length.toString().padStart(2, '0')}</span>
+        {spotlightSeries.length > 1 && <div className="feature-controls" aria-label="Featured series slides">
+          <button className="feature-arrow" aria-label="Previous featured series" onClick={() => moveSlide(-1)}>‹</button>
+          <div className="feature-dots">{spotlightSeries.map((item, index) => <button key={item.id} className={index === slideIndex ? 'feature-dot is-active' : 'feature-dot'} aria-label={`Show slide ${index + 1}: ${item.title}`} aria-current={index === slideIndex ? 'true' : undefined} onClick={() => setSlideIndex(index)} />)}</div>
+          <button className="feature-arrow" aria-label="Next featured series" onClick={() => moveSlide(1)}>›</button>
+        </div>}
+        <span className="anime-feature-count">{String(slideIndex + 1).padStart(2, '0')} <i /> {String(spotlightSeries.length || 1).padStart(2, '0')}</span>
       </section>
 
       <section className="collection anime-collection" id="collection">
