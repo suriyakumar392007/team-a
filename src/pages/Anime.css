@@ -107,7 +107,7 @@
 .btn-outline {
   background: rgba(17, 17, 19, 0.7);
   color: #ffffff;
-  border: 1px solid #4a4a55;
+  border: 1px solid #2e2e38;
   padding: 0.6rem 1.25rem;
   border-radius: 4px;
   font-size: 0.8rem;
@@ -196,7 +196,7 @@
 
 .anime-badge {
   background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(245, 166, 35, 0.35);
   color: #e0e0e6;
   font-size: 0.7rem;
   font-weight: 700;
@@ -345,7 +345,7 @@
   height: 30px;
   border-radius: 50%;
   background: rgba(17, 17, 19, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid #2e2e38;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -693,4 +693,15 @@
   padding: 0.15rem 0.45rem;
   border-radius: 3px;
   z-index: 2;
+}
+
+body {
+  background-color: #111113;
+  margin: 0;
+}
+
+
+body {
+  background-color: #111113;
+  margin: 0;
 }
